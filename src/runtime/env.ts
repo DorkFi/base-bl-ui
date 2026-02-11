@@ -1,0 +1,22 @@
+import { baseSepoliaConfig } from '../config/chains';
+
+export const env = {
+  baseRpcUrl:
+    import.meta.env.VITE_BASE_RPC_URL ?? 'https://mainnet.base.org',
+  baseSepoliaRpcUrl:
+    import.meta.env.VITE_BASE_SEPOLIA_RPC_URL ?? baseSepoliaConfig.rpcUrl,
+  lendingPoolAddressMainnet: import.meta.env.VITE_LENDING_POOL_ADDRESS_MAINNET as
+    | `0x${string}`
+    | undefined,
+  lendingPoolAddressSepolia: import.meta.env.VITE_LENDING_POOL_ADDRESS_SEPOLIA as
+    | `0x${string}`
+    | undefined,
+  oracleAddressSepolia: import.meta.env.VITE_LENDING_ORACLE_SEPOLIA as
+    | `0x${string}`
+    | undefined,
+  atokenAddressSepolia: import.meta.env.VITE_ATOKEN_ADDRESS_SEPOLIA as
+    | `0x${string}`
+    | undefined,
+  /** When set, permit flow uses relayer to submit depositWithPermit so user only signs once (the permit). */
+  depositRelayerUrl: import.meta.env.VITE_DEPOSIT_RELAYER_URL as string | undefined,
+};
