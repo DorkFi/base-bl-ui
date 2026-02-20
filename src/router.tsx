@@ -8,6 +8,7 @@ import { OraclePage } from './pages/OraclePage';
 import { GasStationPage } from './pages/GasStationPage';
 import { SchedulerPage } from './pages/SchedulerPage';
 import { DebugPage } from './pages/DebugPage';
+import { ExtrasPage } from './pages/ExtrasPage';
 import { DocsPage, DocsIndex, DocViewer } from './pages/DocsPage';
 import { StorybookPage, StorybookIndex, StoryViewer } from './pages/StorybookPage';
 import { StorybookLayout } from './ui/StorybookLayout';
@@ -26,6 +27,7 @@ export const router = createBrowserRouter([
       { path: 'gas', element: <GasStationPage /> },
       { path: 'scheduler', element: <SchedulerPage /> },
       { path: 'debug', element: <DebugPage /> },
+      { path: 'extras', element: <ExtrasPage /> },
     ],
   },
   {

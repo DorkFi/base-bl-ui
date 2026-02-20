@@ -2,16 +2,226 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  color-scheme: dark;
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+
+/* DorkFi Design System (from prefi) */
+@layer base {
+  :root {
+    color-scheme: dark;
+    --background: 218 76% 9%;
+    --foreground: 0 0% 100%;
+    --card: 218 76% 9%;
+    --card-foreground: 0 0% 100%;
+    --primary: 178 100% 32%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 217.2 32.6% 14%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 217.2 32.6% 14%;
+    --muted-foreground: 215 20.2% 65.1%;
+    --accent: 46 100% 47%;
+    --accent-foreground: 0 0% 0%;
+    --destructive: 0 62.8% 30.6%;
+    --border: 217.2 32.6% 14%;
+    --input: 217.2 32.6% 14%;
+    --ring: 178 100% 32%;
+    --radius: 0.5rem;
+    /* DorkFi custom */
+    --ocean-teal: 178 100% 32%;
+    --deep-sea-navy: 218 76% 12%;
+    --whale-gold: 46 100% 47%;
+    --warning-orange: 25 95% 60%;
+    --bubble-white: 0 0% 100%;
+    --ink-blue: 204 69% 20%;
+    --highlight-aqua: 190 100% 37%;
+    --sky-blue: 203 100% 73%;
+    --header-navy: 220 50% 12%;
+    --ocean-surface: 194 100% 51%;
+    --deep-ocean-blue: 203 100% 21%;
+    --ocean-floor: 226 53% 11%;
+    --aqua-glow: 194 100% 50%;
+    --prefi-gradient-start: 218 76% 12%;
+    --prefi-gradient-end: 194 100% 21%;
+    --progress-gradient-start: 178 100% 32%;
+    --progress-gradient-end: 46 100% 47%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    height: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    height: 100%;
+    font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+    background: hsl(var(--deep-sea-navy));
+    color: hsl(var(--foreground));
+  }
+
+  *:focus-visible {
+    @apply outline-none ring-2 ring-ocean-teal ring-offset-2 ring-offset-deep-sea-navy;
+  }
+
+  a {
+    color: inherit;
+  }
 }
-html, body {
-  height: 100%;
+
+@layer utilities {
+  .header-nav-bg {
+    background: hsl(var(--header-navy) / 0.95);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+
+  .ocean-gradient {
+    background: linear-gradient(180deg, hsl(var(--ocean-surface)) 0%, hsl(var(--deep-ocean-blue)) 50%, hsl(var(--ocean-floor)) 100%);
+  }
+
+  .bg-gradient-prefi {
+    background: linear-gradient(135deg, hsl(var(--prefi-gradient-start)), hsl(var(--prefi-gradient-end)));
+  }
+
+  .bg-gradient-progress {
+    background: linear-gradient(90deg, hsl(var(--progress-gradient-start)), hsl(var(--progress-gradient-end)));
+  }
+
+  .whale-gold {
+    color: hsl(var(--whale-gold));
+  }
+
+  .deep-sea {
+    background-color: hsl(var(--deep-sea-navy));
+  }
+
+  /* Card styles */
+  .dorkfi-card-bg {
+    @apply bg-white/5 dark:bg-slate-900/80;
+  }
+
+  .dark-glow-card {
+    position: relative;
+    box-shadow: 0 0 15px hsl(var(--aqua-glow) / 0.1);
+    border: 1px solid hsl(var(--ocean-teal) / 0.3);
+    overflow: hidden;
+    transition: all 0.3s ease;
+  }
+
+  .dark-glow-card:hover {
+    transform: translateY(-4px);
+    box-shadow:
+      0 12px 35px hsl(var(--ocean-teal) / 0.25),
+      0 0 30px hsl(var(--aqua-glow) / 0.15);
+    border-color: hsl(var(--ocean-teal) / 0.5);
+  }
+
+  /* Typography */
+  .dorkfi-text-primary {
+    @apply text-slate-100;
+  }
+
+  .dorkfi-text-secondary {
+    @apply text-slate-400;
+  }
+
+  .dorkfi-h1 {
+    @apply text-3xl md:text-4xl font-bold dorkfi-text-primary;
+  }
+
+  .dorkfi-h2 {
+    @apply text-xl md:text-2xl font-semibold dorkfi-text-primary;
+  }
+
+  .dorkfi-h3 {
+    @apply text-lg font-semibold dorkfi-text-primary;
+  }
+
+  .dorkfi-body {
+    @apply text-sm md:text-base font-normal dorkfi-text-secondary;
+  }
+
+  .btn-hover-lift {
+    transition: all 0.2s ease;
+  }
+
+  .btn-hover-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px hsl(var(--ocean-teal) / 0.3);
+  }
+
+  .whale-button {
+    @apply relative overflow-hidden transition-all duration-300 transform rounded-lg font-semibold;
+    background: linear-gradient(135deg, #E0A90D 0%, #F4C430 100%);
+    box-shadow:
+      0 4px 15px rgba(224, 169, 13, 0.4),
+      0 1px 0 rgba(255, 255, 255, 0.3) inset;
+  }
+
+  .whale-button:hover {
+    @apply scale-[1.02];
+    box-shadow:
+      0 8px 25px rgba(224, 169, 13, 0.6),
+      0 1px 0 rgba(255, 255, 255, 0.4) inset;
+  }
+
+  .whale-gradient {
+    background: linear-gradient(135deg, #0085A3 0%, #00D4FF 33%, #E0A90D 66%, #F4C430 100%);
+    background-size: 200% 200%;
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 700;
+  }
+
+  /* Animations */
+  @keyframes fade-in {
+    0% { opacity: 0; transform: translateY(20px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+
+  .animate-fade-in {
+    animation: fade-in 0.6s ease-out;
+  }
+
+  .loading-shimmer {
+    background: linear-gradient(90deg,
+      hsl(var(--muted)) 25%,
+      hsl(var(--muted) / 0.5) 50%,
+      hsl(var(--muted)) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 2s infinite;
+  }
 }
-body {
-  margin: 0;
-  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, 'Apple Color Emoji', 'Segoe UI Emoji';
-  background: #070b14;
-  color: #e6edf3;
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
 }
-a { color: inherit; }
+
+::-webkit-scrollbar-track {
+  background: hsl(var(--muted));
+}
+
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--ocean-teal));
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--ocean-teal) / 0.8);
+}
+
+/* OnchainKit wallet dropdown: ensure it stacks above cards and main content */
+[data-testid="ockWalletDropdown"],
+[data-testid="ockWalletDropdownContent"] {
+  z-index: 100;
+}

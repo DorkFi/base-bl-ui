@@ -13,14 +13,20 @@ export function Card({
   className?: string;
 }) {
   return (
-    <section className={clsx('rounded-2xl bg-white/5 border border-white/10', className)}>
+    <section
+      className={clsx(
+        'rounded-xl dark-glow-card bg-card/80 border border-ocean-teal/20',
+        'transition-all duration-300',
+        className
+      )}
+    >
       {title ? (
-        <div className="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-3">
-          <div className="font-medium">{title}</div>
+        <div className="px-5 py-4 border-b border-border flex items-center justify-between gap-3">
+          <div className="font-medium text-card-foreground">{title}</div>
           {right}
         </div>
       ) : null}
-      <div className="p-5">{children}</div>
+      <div className="p-5 text-foreground">{children}</div>
     </section>
   );
 }
