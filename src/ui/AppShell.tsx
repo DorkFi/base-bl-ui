@@ -1,4 +1,6 @@
 import { Outlet, NavLink, Link, useLocation } from 'react-router-dom';
+import { useChainId } from 'wagmi';
+import { hederaTestnet } from 'wagmi/chains';
 import { WalletBar } from './WalletBar';
 import { NetworkBanner } from './NetworkBanner';
 
@@ -21,6 +23,8 @@ function LinkTab({ to, label, end = true }: { to: string; label: string; end?: b
 
 export function AppShell() {
   const loc = useLocation();
+  const chainId = useChainId();
+  const showScheduler = chainId === hederaTestnet.id;
   return (
     <div className="min-h-screen flex flex-col">
       <header className="border-b border-white/10 bg-black/20 backdrop-blur">
@@ -35,6 +39,7 @@ export function AppShell() {
               <LinkTab to="/portfolio" label="Portfolio" end={false} />
               <LinkTab to="/oracle" label="Oracle" />
               <LinkTab to="/gas" label="Gas Station" />
+              {showScheduler && <LinkTab to="/scheduler" label="Scheduler" />}
               <LinkTab to="/debug" label="Debug" />
             </nav>
           </div>
@@ -55,6 +60,7 @@ export function AppShell() {
             <LinkTab to="/portfolio" label="Portfolio" end={false} />
             <LinkTab to="/oracle" label="Oracle" />
             <LinkTab to="/gas" label="Gas Station" />
+            {showScheduler && <LinkTab to="/scheduler" label="Scheduler" />}
             <LinkTab to="/debug" label="Debug" />
           </div>
           <Outlet key={loc.pathname} />

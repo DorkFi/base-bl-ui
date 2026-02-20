@@ -1,0 +1,43 @@
+[
+  {
+    "type": "function",
+    "name": "getKeeperConfig",
+    "inputs": [
+      { "name": "marketId", "type": "uint64", "internalType": "uint64" }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "tuple",
+        "internalType": "struct LendingPoolV2Hedera.KeeperConfig",
+        "components": [
+          { "name": "active", "type": "bool", "internalType": "bool" },
+          { "name": "intervalSeconds", "type": "uint256", "internalType": "uint256" },
+          { "name": "lastCallTime", "type": "uint256", "internalType": "uint256" },
+          { "name": "callCount", "type": "uint256", "internalType": "uint256" },
+          { "name": "lastScheduleAddress", "type": "address", "internalType": "address" }
+        ]
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "startKeeper",
+    "inputs": [
+      { "name": "marketId", "type": "uint64", "internalType": "uint64" },
+      { "name": "intervalSeconds", "type": "uint256", "internalType": "uint256" }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "stopKeeper",
+    "inputs": [
+      { "name": "marketId", "type": "uint64", "internalType": "uint64" }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  }
+]

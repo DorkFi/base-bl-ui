@@ -47,10 +47,43 @@ export const baseSepoliaConfig: ChainConfig = {
   },
 };
 
+export const hederaTestnetConfig: ChainConfig = {
+  chainId: 296,
+  name: "Hedera Testnet",
+  rpcUrl: "https://testnet.hashio.io/api",
+  blockExplorer: "https://hashscan.io/testnet",
+  contracts: {
+    lendingPool: "0xBffF7E4c4d42B22e4F56bd2c013cb26311DD80d2",
+    oracle: "0x260733458C7e18BF82965d11168196C3F6227566",
+    stoken: "0x1d919145E4a78F4A015FfDe57362EAA1369DFC63",
+    atokens: {
+      usdc: "0x287570aA7d45b4659e1bD63Cc63f7FC01bdb7058",
+      cbBTC: "0x3a60a554588F40C04B332fE48fbb15673F058884",
+      eurc: "0xBCEA4C27911eb0C465e8d83d79b57B685714CD6f",
+    },
+  },
+  tokens: {
+    "0x287570aA7d45b4659e1bD63Cc63f7FC01bdb7058": { symbol: "USDC", decimals: 6 },
+    "0x3a60a554588F40C04B332fE48fbb15673F058884": { symbol: "cbBTC", decimals: 8 },
+    "0xBCEA4C27911eb0C465e8d83d79b57B685714CD6f": { symbol: "EURC", decimals: 6 },
+    "0x1d919145E4a78F4A015FfDe57362EAA1369DFC63": { symbol: "WAD", decimals: 6, isToken: true },
+  },
+};
+
 /** Known configs by chainId */
 export const configByChainId: Record<number, ChainConfig> = {
   [baseSepoliaConfig.chainId]: baseSepoliaConfig,
+  [hederaTestnetConfig.chainId]: hederaTestnetConfig,
 };
+
+/** Supported chains in display order (e.g. for network banner). */
+export const supportedChainConfigs: ChainConfig[] = [
+  baseSepoliaConfig,
+  hederaTestnetConfig,
+];
+
+/** Chain IDs that Base Wallet does not support (e.g. wallet_switchEthereumChain unsupported). Use MetaMask or another wallet. */
+export const CHAIN_IDS_REQUIRING_METAMASK: number[] = [hederaTestnetConfig.chainId];
 
 export function getChainConfig(chainId: number): ChainConfig | undefined {
   return configByChainId[chainId];

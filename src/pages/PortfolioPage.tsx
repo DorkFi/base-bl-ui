@@ -477,7 +477,7 @@ export function PortfolioPage() {
 
       <Card title="Positions">
         {!config ? (
-          <div className="text-white/70">Unsupported network. Switch to Base Sepolia.</div>
+          <div className="text-white/70">Unsupported network. Switch to Base Sepolia or Hedera Testnet.</div>
         ) : !markets?.length ? (
           <div className="text-white/70">No markets. Loading…</div>
         ) : (

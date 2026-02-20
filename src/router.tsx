@@ -6,6 +6,7 @@ import { MarketDetailPage } from './pages/MarketDetailPage';
 import { PortfolioPage } from './pages/PortfolioPage';
 import { OraclePage } from './pages/OraclePage';
 import { GasStationPage } from './pages/GasStationPage';
+import { SchedulerPage } from './pages/SchedulerPage';
 import { DebugPage } from './pages/DebugPage';
 import { DocsPage, DocsIndex, DocViewer } from './pages/DocsPage';
 import { StorybookPage, StorybookIndex, StoryViewer } from './pages/StorybookPage';
@@ -23,6 +24,7 @@ export const router = createBrowserRouter([
       { path: 'portfolio/:address', element: <PortfolioPage /> },
       { path: 'oracle', element: <OraclePage /> },
       { path: 'gas', element: <GasStationPage /> },
+      { path: 'scheduler', element: <SchedulerPage /> },
       { path: 'debug', element: <DebugPage /> },
     ],
   },

@@ -257,13 +257,21 @@ export function DebugPage() {
       ? env.lendingPoolAddressSepolia
         ? 'VITE_LENDING_POOL_ADDRESS_SEPOLIA'
         : 'config (chains.ts)'
-      : 'N/A';
+      : chainId === 296
+        ? env.lendingPoolAddressHederaTestnet
+          ? 'VITE_LENDING_POOL_ADDRESS_HEDERA_TESTNET'
+          : 'config (chains.ts)'
+        : 'N/A';
   const oracleSource =
     chainId === 84532
       ? env.oracleAddressSepolia
         ? 'VITE_LENDING_ORACLE_SEPOLIA'
         : 'config (chains.ts)'
-      : 'N/A';
+      : chainId === 296
+        ? env.oracleAddressHederaTestnet
+          ? 'VITE_ORACLE_ADDRESS_HEDERA_TESTNET'
+          : 'config (chains.ts)'
+        : 'N/A';
 
   return (
     <div className="space-y-6">
@@ -342,7 +350,7 @@ export function DebugPage() {
       <Card title="marketIdByToken (per token)">
         <div className="space-y-4">
           {!config ? (
-            <p className="text-white/60">Unsupported network. Switch to Base Sepolia.</p>
+            <p className="text-white/60">Unsupported network. Switch to Base Sepolia or Hedera Testnet.</p>
           ) : marketsLoading ? (
             <p className="text-white/60">Loading…</p>
           ) : !marketIdResults?.length ? (

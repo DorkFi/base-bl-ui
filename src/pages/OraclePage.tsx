@@ -200,7 +200,7 @@ export function OraclePage() {
 
   if (!config) {
     return (
-      <div className="text-white/70">Unsupported network. Switch to Base Sepolia.</div>
+      <div className="text-white/70">Unsupported network. Switch to Base Sepolia or Hedera Testnet.</div>
     );
   }
 

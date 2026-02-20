@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Card } from '../ui/Card';
 import { Metric } from '../ui/Metric';
@@ -15,6 +16,7 @@ import {
   useBorrowBalance,
   useMarketData,
 } from '../contracts/lendingPool';
+import { useQueryClient } from '@tanstack/react-query';
 import { bucketHealthFactor, healthClass, healthLabel } from '../domain/risk';
 import { getChainConfig } from '../config/chains';
 import { formatUnits } from 'viem';
@@ -226,6 +228,7 @@ function MarketRow({
 }
 
 export function MarketsPage() {
+  const queryClient = useQueryClient();
   const { isConnected } = useAccount();
   const chainId = useChainId();
   const config = getChainConfig(chainId);
@@ -233,6 +236,13 @@ export function MarketsPage() {
   const { data: totalCollateralRaw } = useTotalCollateralRealtime();
   const { data: totalBorrowsRaw } = useTotalBorrowsRealtime();
   const { data: hfRaw } = useHealthFactorRealtime();
+
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const handleRefresh = () => {
+    setIsRefreshing(true);
+    queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'readContract' });
+    window.setTimeout(() => setIsRefreshing(false), 1200);
+  };
 
   const hf = formatHf(hfRaw as bigint | undefined);
   const bucket = hf == null ? null : bucketHealthFactor(hf);
@@ -266,9 +276,22 @@ export function MarketsPage() {
         </Card>
       )}
 
-      <Card title="Markets">
+      <Card
+        title="Markets"
+        right={
+          <button
+            type="button"
+            onClick={handleRefresh}
+            disabled={isRefreshing}
+            className="rounded-lg px-3 py-1.5 text-sm font-medium bg-white/10 hover:bg-white/15 text-white/90 transition disabled:opacity-50 disabled:pointer-events-none"
+            title="Refresh market data"
+          >
+            {isRefreshing ? 'Refreshing…' : 'Refresh'}
+          </button>
+        }
+      >
         {!config ? (
-          <div className="text-white/70">Unsupported network. Switch to Base Sepolia.</div>
+          <div className="text-white/70">Unsupported network. Switch to Base Sepolia or Hedera Testnet.</div>
         ) : marketsLoading ? (
           <div className="text-white/70">Loading markets…</div>
         ) : !markets?.length ? (
