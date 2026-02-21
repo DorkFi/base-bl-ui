@@ -1,4 +1,4 @@
-import { baseSepoliaConfig, hederaTestnetConfig } from '../config/chains';
+import { baseSepoliaConfig, hederaTestnetConfig, monadTestnetConfig } from '../config/chains';
 
 export const env = {
   baseRpcUrl:
@@ -7,6 +7,8 @@ export const env = {
     import.meta.env.VITE_BASE_SEPOLIA_RPC_URL ?? baseSepoliaConfig.rpcUrl,
   hederaTestnetRpcUrl:
     import.meta.env.VITE_HEDERA_TESTNET_RPC_URL ?? hederaTestnetConfig.rpcUrl,
+  monadTestnetRpcUrl:
+    import.meta.env.VITE_MONAD_TESTNET_RPC_URL ?? monadTestnetConfig.rpcUrl,
   lendingPoolAddressMainnet: import.meta.env.VITE_LENDING_POOL_ADDRESS_MAINNET as
     | `0x${string}`
     | undefined,

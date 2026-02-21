@@ -70,20 +70,49 @@ export const hederaTestnetConfig: ChainConfig = {
   },
 };
 
+/** Monad Testnet (LendingPoolV2 deployment). */
+export const monadTestnetConfig: ChainConfig = {
+  chainId: 10143,
+  name: "Monad Testnet",
+  rpcUrl: "https://testnet-rpc.monad.xyz",
+  blockExplorer: "https://testnet.monadscan.com",
+  contracts: {
+    lendingPool: "0x7DF57FcBe3796BC3950DF8bb2528D7F2e1A02EEd",
+    oracle: "0x14d85F95C34E3dB283Fa81EBA6608bAda838f9fA",
+    stoken: "0x9B548C4a110733CB64E758817b2717B8C95f0db6",
+    atokens: {
+      usdc: "0x4e6452e0618FF245ec515949827dA50a84463dc6",
+      cbBTC: "0x745a940D866EE21Ba97381873eEC191BA954F73D",
+      eurc: "0x89cb303FF962bfc3e61c89b4895CA21721a3c032",
+    },
+  },
+  tokens: {
+    "0x4e6452e0618FF245ec515949827dA50a84463dc6": { symbol: "USDC", decimals: 6 },
+    "0x745a940D866EE21Ba97381873eEC191BA954F73D": { symbol: "cbBTC", decimals: 8 },
+    "0x89cb303FF962bfc3e61c89b4895CA21721a3c032": { symbol: "EURC", decimals: 6 },
+    "0x9B548C4a110733CB64E758817b2717B8C95f0db6": { symbol: "WAD", decimals: 6, isToken: true },
+  },
+};
+
 /** Known configs by chainId */
 export const configByChainId: Record<number, ChainConfig> = {
   [baseSepoliaConfig.chainId]: baseSepoliaConfig,
   [hederaTestnetConfig.chainId]: hederaTestnetConfig,
+  [monadTestnetConfig.chainId]: monadTestnetConfig,
 };
 
 /** Supported chains in display order (e.g. for network banner). */
 export const supportedChainConfigs: ChainConfig[] = [
   baseSepoliaConfig,
   hederaTestnetConfig,
+  monadTestnetConfig,
 ];
 
 /** Chain IDs that Base Wallet does not support (e.g. wallet_switchEthereumChain unsupported). Use MetaMask or another wallet. */
-export const CHAIN_IDS_REQUIRING_METAMASK: number[] = [hederaTestnetConfig.chainId];
+export const CHAIN_IDS_REQUIRING_METAMASK: number[] = [
+  hederaTestnetConfig.chainId,
+  monadTestnetConfig.chainId,
+];
 
 export function getChainConfig(chainId: number): ChainConfig | undefined {
   return configByChainId[chainId];

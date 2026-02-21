@@ -8,6 +8,7 @@ const CHAIN_NAMES: Record<number, string> = {
   [base.id]: 'Base',
   [baseSepolia.id]: 'Base Sepolia',
   [hederaTestnet.id]: 'Hedera Testnet',
+  10143: 'Monad Testnet',
 };
 
 function useNetworkName(): string | null {
@@ -136,8 +137,8 @@ export function NetworkSelector({ className = '' }: NetworkSelectorProps) {
           </ul>
           {hederaUnsupportedMessage && (
             <div className="p-3 rounded-lg bg-amber-500/15 border border-amber-500/30 text-xs text-amber-200 shadow-xl">
-              <p className="font-medium text-amber-100">Base Wallet doesn’t support Hedera Testnet.</p>
-              <p className="mt-1 text-white/80">Connect with MetaMask (or another EVM wallet) to use Hedera Testnet.</p>
+              <p className="font-medium text-amber-100">Base Wallet doesn’t support this network.</p>
+              <p className="mt-1 text-white/80">Connect with MetaMask (or another EVM wallet) to use it.</p>
               <a
                 href="https://metamask.io/download/"
                 target="_blank"

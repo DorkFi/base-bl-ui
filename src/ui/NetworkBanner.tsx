@@ -36,7 +36,7 @@ export function NetworkBanner() {
                 <button
                   className={`px-3 py-1.5 rounded-lg transition ${needsMetaMask ? 'bg-white/5 text-white/50 cursor-not-allowed' : 'bg-white/10 hover:bg-white/15'}`}
                   onClick={needsMetaMask ? undefined : () => switchChain?.({ chainId: cfg.chainId })}
-                  title={needsMetaMask ? 'Use MetaMask to switch to Hedera Testnet' : undefined}
+                  title={needsMetaMask ? 'Use MetaMask to switch to this network' : undefined}
                 >
                   Switch to {cfg.name}
                 </button>
@@ -53,7 +53,7 @@ export function NetworkBanner() {
       {isCoinbase && (
         <div className="max-w-6xl mx-auto px-4 pb-2">
           <p className="text-xs text-amber-200/90">
-            Base Wallet doesn’t support Hedera Testnet. To use Hedera, connect with{' '}
+            Base Wallet doesn’t support some networks. To use them, connect with{' '}
             <a href="https://metamask.io/download/" target="_blank" rel="noopener noreferrer" className="underline hover:text-amber-100">
               MetaMask
             </a>{' '}
