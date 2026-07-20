@@ -21,6 +21,11 @@ export type ChainConfig = {
     atokens?: Record<string, `0x${string}`>;
   };
   tokens: Record<string, TokenConfig>;
+  /**
+   * When true, Oracle page can call MockOracle.setPrice.
+   * When false (Chainlink), prices are read-only.
+   */
+  oracleWritable?: boolean;
 };
 
 export const baseSepoliaConfig: ChainConfig = {
@@ -28,6 +33,8 @@ export const baseSepoliaConfig: ChainConfig = {
   name: "Base Sepolia",
   rpcUrl: "https://sepolia.base.org",
   blockExplorer: "https://sepolia.basescan.org",
+  /** Still MockOracle while markets use mintable test tokens; flip to false after Chainlink cutover. */
+  oracleWritable: true,
   contracts: {
     lendingPool: "0x8045c02eCd91E8ff98BE8B49277730c0781D2215",
     oracle: "0x74F6246AF46d21D1bC68a57A5934A42BB4F8EBdD",
@@ -52,6 +59,7 @@ export const hederaTestnetConfig: ChainConfig = {
   name: "Hedera Testnet",
   rpcUrl: "https://testnet.hashio.io/api",
   blockExplorer: "https://hashscan.io/testnet",
+  oracleWritable: true,
   contracts: {
     lendingPool: "0xBffF7E4c4d42B22e4F56bd2c013cb26311DD80d2",
     oracle: "0x260733458C7e18BF82965d11168196C3F6227566",
@@ -76,6 +84,7 @@ export const monadTestnetConfig: ChainConfig = {
   name: "Monad Testnet",
   rpcUrl: "https://testnet-rpc.monad.xyz",
   blockExplorer: "https://testnet.monadscan.com",
+  oracleWritable: true,
   contracts: {
     lendingPool: "0x7DF57FcBe3796BC3950DF8bb2528D7F2e1A02EEd",
     oracle: "0x14d85F95C34E3dB283Fa81EBA6608bAda838f9fA",
