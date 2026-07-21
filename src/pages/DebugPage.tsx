@@ -2,7 +2,7 @@ import { Card } from '../ui/Card';
 import { useAccount, useChainId } from 'wagmi';
 import { useReadContract, useReadContracts } from 'wagmi';
 import { lendingPoolAddress, oracleAddress } from '../contracts/addresses';
-import { getChainConfig } from '../config/chains';
+import { getChainConfig, unsupportedNetworkMessage } from '../config/chains';
 import { env } from '../runtime/env';
 import lendingPoolAbi from '../contracts/abi/LendingPoolV2.json';
 import type { Abi } from 'viem';
@@ -350,7 +350,7 @@ export function DebugPage() {
       <Card title="marketIdByToken (per token)">
         <div className="space-y-4">
           {!config ? (
-            <p className="text-white/60">Unsupported network. Switch to Base Sepolia or Hedera Testnet.</p>
+            <p className="text-white/60">{unsupportedNetworkMessage()}</p>
           ) : marketsLoading ? (
             <p className="text-white/60">Loading…</p>
           ) : !marketIdResults?.length ? (

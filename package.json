@@ -13,6 +13,7 @@
   "dependencies": {
     "@coinbase/onchainkit": "^0.38.19",
     "@tailwindcss/typography": "^0.5.19",
+    "@tanstack/query-core": "^5.66.0",
     "@tanstack/react-query": "^5.66.0",
     "clsx": "^2.1.1",
     "react": "^18.3.1",

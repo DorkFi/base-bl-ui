@@ -56,10 +56,15 @@ export default {
           '0%': { backgroundPosition: '-200% 0' },
           '100%': { backgroundPosition: '200% 0' },
         },
+        'bubble-float': {
+          '0%, 100%': { transform: 'translateY(0) scale(1)', opacity: '0.7' },
+          '50%': { transform: 'translateY(-12px) scale(1.05)', opacity: '1' },
+        },
       },
       animation: {
         'fade-in': 'fade-in 0.6s ease-out',
         shimmer: 'shimmer 2s infinite',
+        'bubble-float': 'bubble-float 3s ease-in-out infinite',
       },
     },
   },

@@ -1,7 +1,11 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Card } from '../ui/Card';
+import { DorkFiCard } from '../ui/DorkFiCard';
+import { DorkFiButton } from '../ui/DorkFiButton';
+import { LendingActionModal, type LendingActionMode } from '../ui/LendingActionModal';
 import { Metric } from '../ui/Metric';
+import { H1, Body } from '../ui/Typography';
 import { useAccount, useChainId } from 'wagmi';
 import {
   useHealthFactorRealtime,
@@ -18,8 +22,8 @@ import {
 } from '../contracts/lendingPool';
 import { useQueryClient } from '@tanstack/react-query';
 import { bucketHealthFactor, healthClass, healthLabel } from '../domain/risk';
-import { getChainConfig } from '../config/chains';
-import { formatUnits } from 'viem';
+import { getChainConfig, isConfiguredAddress, unsupportedNetworkMessage } from '../config/chains';
+import { lendingPoolAddress } from '../contracts/addresses';
 
 function formatHf(raw?: bigint): number | null {
   if (!raw) return null;
@@ -105,9 +109,11 @@ function formatAPY(apy: number | null): string {
 function MarketRow({
   market,
   isToken,
+  onAction,
 }: {
   market: { marketId: bigint | null; symbol: string; token: string; decimals: number };
   isToken?: boolean;
+  onAction: (mode: LendingActionMode, marketId: bigint) => void;
 }) {
   const marketId = market.marketId;
   const decimals = market.decimals ?? 18;
@@ -156,7 +162,7 @@ function MarketRow({
     <tr className="hover:bg-white/5">
       <td className="py-3 pr-4">
         {marketId != null ? (
-          <Link to={`/markets/${String(marketId)}`} className="font-medium hover:underline">
+          <Link to={`/markets/${String(marketId)}`} className="font-medium text-ocean-teal hover:underline">
             {market.symbol}
           </Link>
         ) : (
@@ -196,26 +202,30 @@ function MarketRow({
         {marketId != null ? (
           <div className={isToken ? 'w-full min-w-[5rem]' : 'flex items-center gap-2'}>
             {isToken ? (
-              <Link
-                to={`/markets/${String(marketId)}`}
-                className="block w-full text-center px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/20 text-indigo-200"
+              <DorkFiButton
+                variant="mint"
+                size="sm"
+                className="w-full"
+                onClick={() => onAction('mint', marketId)}
               >
                 Mint
-              </Link>
+              </DorkFiButton>
             ) : (
               <>
-                <Link
-                  to={`/markets/${String(marketId)}`}
-                  className="px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/20 text-indigo-200"
+                <DorkFiButton
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => onAction('deposit', marketId)}
                 >
-                  Deposit
-                </Link>
-                <Link
-                  to={`/markets/${String(marketId)}`}
-                  className="px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/20 text-indigo-200"
+                  Supply
+                </DorkFiButton>
+                <DorkFiButton
+                  variant="borrow-outline"
+                  size="sm"
+                  onClick={() => onAction('borrow', marketId)}
                 >
                   Borrow
-                </Link>
+                </DorkFiButton>
               </>
             )}
           </div>
@@ -238,10 +248,19 @@ export function MarketsPage() {
   const { data: hfRaw } = useHealthFactorRealtime();
 
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [actionModal, setActionModal] = useState<{
+    mode: LendingActionMode;
+    marketId: bigint;
+  } | null>(null);
+
   const handleRefresh = () => {
     setIsRefreshing(true);
     queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'readContract' });
     window.setTimeout(() => setIsRefreshing(false), 1200);
+  };
+
+  const handleActionSuccess = () => {
+    queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'readContract' });
   };
 
   const hf = formatHf(hfRaw as bigint | undefined);
@@ -254,6 +273,19 @@ export function MarketsPage() {
 
   return (
     <div className="space-y-6">
+      <DorkFiCard hoverable={false} className="relative overflow-hidden text-center py-8 md:py-10">
+        <img
+          src="/lovable-uploads/DorkFi_gold_fish.png"
+          alt=""
+          aria-hidden
+          className="pointer-events-none absolute right-4 top-3 h-12 w-12 opacity-70 bubble-float sm:h-16 sm:w-16 md:right-8"
+        />
+        <H1 className="mb-2 whale-gradient">Markets</H1>
+        <Body className="max-w-xl mx-auto mb-0">
+          Supply collateral and borrow across Base markets. Track APYs, liquidity, and your positions.
+        </Body>
+      </DorkFiCard>
+
       {isConnected && (
         <Card title="Portfolio summary">
           <div className="grid sm:grid-cols-3 gap-4">
@@ -279,19 +311,28 @@ export function MarketsPage() {
       <Card
         title="Markets"
         right={
-          <button
+          <DorkFiButton
             type="button"
+            variant="ghost"
+            size="sm"
             onClick={handleRefresh}
             disabled={isRefreshing}
-            className="rounded-lg px-3 py-1.5 text-sm font-medium bg-white/10 hover:bg-white/15 text-white/90 transition disabled:opacity-50 disabled:pointer-events-none"
             title="Refresh market data"
           >
             {isRefreshing ? 'Refreshing…' : 'Refresh'}
-          </button>
+          </DorkFiButton>
         }
       >
         {!config ? (
-          <div className="text-white/70">Unsupported network. Switch to Base Sepolia or Hedera Testnet.</div>
+          <div className="text-white/70">{unsupportedNetworkMessage()}</div>
+        ) : !isConfiguredAddress(lendingPoolAddress(chainId)) ? (
+          <div className="text-white/70 space-y-2">
+            <p>
+              Base mainnet pool address is not configured. Set{' '}
+              <code className="bg-white/10 px-1 rounded text-xs">VITE_LENDING_POOL_ADDRESS_MAINNET</code>{' '}
+              after deploy (see <code className="bg-white/10 px-1 rounded text-xs">docs/deployment/base-mainnet.md</code>).
+            </p>
+          </div>
         ) : marketsLoading ? (
           <div className="text-white/70">Loading markets…</div>
         ) : !markets?.length ? (
@@ -320,6 +361,7 @@ export function MarketsPage() {
                     key={m.token}
                     market={m}
                     isToken={config.tokens[m.token]?.isToken === true}
+                    onAction={(mode, marketId) => setActionModal({ mode, marketId })}
                   />
                 ))}
               </tbody>
@@ -327,6 +369,16 @@ export function MarketsPage() {
           </div>
         )}
       </Card>
+
+      {actionModal && (
+        <LendingActionModal
+          isOpen
+          mode={actionModal.mode}
+          marketId={actionModal.marketId}
+          onClose={() => setActionModal(null)}
+          onSuccess={handleActionSuccess}
+        />
+      )}
     </div>
   );
 }

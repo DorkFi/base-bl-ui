@@ -6,11 +6,15 @@ Create `.env` from `.env.example` and set:
 
 | Variable | Use | Default |
 |----------|-----|---------|
+| `VITE_LENDING_POOL_ADDRESS_MAINNET` | LendingPool on Base mainnet | required for Base markets |
+| `VITE_LENDING_ORACLE_MAINNET` | ChainlinkOracleRouter on Base | required for Base prices |
+| `VITE_WAD_ADDRESS_MAINNET` | WAD SToken on Base | optional until WAD listed |
 | `VITE_LENDING_POOL_ADDRESS_SEPOLIA` | LendingPool on Base Sepolia | `chains.ts` |
-| `VITE_LENDING_POOL_ADDRESS_MAINNET` | LendingPool on Base mainnet | — |
 | `VITE_LENDING_ORACLE_SEPOLIA` | Oracle on Base Sepolia | `chains.ts` |
 | `VITE_BASE_RPC_URL` | Base mainnet RPC | `https://mainnet.base.org` |
 | `VITE_BASE_SEPOLIA_RPC_URL` | Base Sepolia RPC | `https://sepolia.base.org` |
+| `VITE_ONCHAINKIT_API_KEY` | Coinbase Developer Platform public API key (Smart Wallet) | — |
+| `VITE_DEPOSIT_RELAYER_URL` | Optional permit deposit relayer | — |
 
 ### Priority
 
@@ -20,33 +24,34 @@ Create `.env` from `.env.example` and set:
 
 ## Chain Config
 
-Defined in `src/config/chains.ts`:
+Defined in `src/config/chains.ts`.
 
-```ts
-baseSepoliaConfig = {
-  chainId: 84532,
-  name: 'Base Sepolia',
-  rpcUrl: 'https://sepolia.base.org',
-  blockExplorer: 'https://sepolia.basescan.org',
-  contracts: {
-    lendingPool: '0x1edF25C0ba4206b066dF5c50aAA8E2987c6057ab',
-    oracle: '0x10aECb105cb4dEa3d36F0B47cc30494065E88873',
-  },
-  tokens: {
-    '0x036CbD53842c5426634e7929541eC2318f3dCF7e': { symbol: 'USDC', decimals: 6 },
-    '0xcbB7C0006F23900c38EB856149F799620fcb8A4a': { symbol: 'cbBTC', decimals: 8 },
-    '0x808456652fdb597867f38412077A9182bf77359F': { symbol: 'EURC', decimals: 6 },
-  },
-};
-```
+### Base mainnet (`8453`)
+
+Canonical listing tokens (also see [deployment/base-mainnet.md](./deployment/base-mainnet.md)):
+
+| Symbol | Address |
+|--------|---------|
+| USDC | `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` |
+| WETH | `0x4200000000000000000000000000000000000006` |
+| cbBTC | `0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf` |
+| WAD | from `VITE_WAD_ADDRESS_MAINNET` |
+
+- `oracleWritable: false` (Chainlink read-only)
+- Pool/oracle placeholders are `0x0` until env is set
+- Preferred wallet chain stays on **Base Sepolia** until mainnet pool env is configured
+
+### Base Sepolia (`84532`)
+
+Testnet mintable ATokens + MockOracle (`oracleWritable: true`). See `baseSepoliaConfig` in `chains.ts`.
 
 ## Address Resolution
 
 | Chain | Lending Pool | Oracle |
 |-------|--------------|--------|
-| Base Sepolia (84532) | `env.lendingPoolAddressSepolia ?? config.contracts.lendingPool` | `env.oracleAddressSepolia ?? config.contracts.oracle` |
-| Base (8453) | `env.lendingPoolAddressMainnet` | — |
-| Other | — | — |
+| Base (8453) | `env.lendingPoolAddressMainnet` (must be non-zero) | `env.oracleAddressMainnet` |
+| Base Sepolia (84532) | `env.lendingPoolAddressSepolia ?? config` | `env.oracleAddressSepolia ?? config` |
+| Hedera / Monad testnets | config (env override where present) | config |
 
 ## Debug Page
 
@@ -56,6 +61,5 @@ At `/debug` you can see:
 - Resolved contract addresses (and whether from env or config)
 - `totalMarkets()`, `paused()`
 - Raw `marketIdByToken` results per token (status, marketId, error)
-- Env vars (only when on a supported network)
 
 Use this to verify addresses and diagnose Pending markets.

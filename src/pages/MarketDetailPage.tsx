@@ -2,6 +2,9 @@ import { useParams } from 'react-router-dom';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Card } from '../ui/Card';
 import { Metric } from '../ui/Metric';
+import { DorkFiButton } from '../ui/DorkFiButton';
+import { Input } from '../ui/Input';
+import { H2, Caption } from '../ui/Typography';
 import { useAccount, useChainId } from 'wagmi';
 import {
   useHealthFactorRealtime,
@@ -23,7 +26,7 @@ import {
 } from '../contracts/lendingPool';
 import { bucketHealthFactor, healthClass, healthLabel } from '../domain/risk';
 import { lendingPoolAddress } from '../contracts/addresses';
-import { getChainConfig } from '../config/chains';
+import { getChainConfig, unsupportedNetworkMessage } from '../config/chains';
 import { formatUnits, parseUnits } from 'viem';
 
 function formatHf(raw?: bigint): number | null {
@@ -49,6 +52,8 @@ function tryParseAmount(value: string, decimals: number): bigint | null {
   }
 }
 
+type FormVariant = 'primary' | 'borrow' | 'withdraw' | 'mint' | 'secondary';
+
 function FormCard({
   title,
   cta,
@@ -60,6 +65,7 @@ function FormCard({
   isPending,
   error,
   resetWhen,
+  variant = 'primary',
 }: {
   title: string;
   cta: string;
@@ -72,6 +78,7 @@ function FormCard({
   error?: string;
   /** When this transitions to true, clear the amount input */
   resetWhen?: boolean;
+  variant?: FormVariant;
 }) {
   const [amount, setAmount] = useState('');
   const prevResetWhen = useRef(resetWhen);
@@ -84,33 +91,35 @@ function FormCard({
   const canSubmit = parsed != null && parsed > 0n && !disabled && !isPending;
 
   return (
-    <div className="rounded-2xl border border-white/10 bg-black/20 p-4">
-      <div className="font-medium">{title}</div>
-      <label className="block mt-3 text-xs text-white/60">Amount</label>
+    <div className="rounded-2xl border border-ocean-teal/20 bg-slate-900/50 p-4">
+      <div className="font-semibold dorkfi-text-primary">{title}</div>
+      <label className="block mt-3 text-xs text-muted-foreground">Amount ({symbol})</label>
       <div className="mt-1 flex items-center gap-2">
-        <input
-          className="w-full bg-black/30 border border-white/10 rounded-xl px-3 py-2 outline-none focus:border-white/30"
+        <Input
+          className="py-2"
           placeholder="0.0"
           inputMode="decimal"
           value={amount}
           onChange={(e) => setAmount(e.target.value)}
         />
-        <button
+        <DorkFiButton
           type="button"
-          className="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-sm disabled:opacity-50"
+          variant="ghost"
+          size="sm"
           onClick={() => maxAmount != null && setAmount(formatUnits(maxAmount, decimals))}
         >
           Max
-        </button>
+        </DorkFiButton>
       </div>
-      <button
+      <DorkFiButton
         type="button"
-        className="mt-3 w-full px-3 py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/20 disabled:opacity-50 disabled:cursor-not-allowed"
+        variant={variant}
+        className="mt-3 w-full"
         onClick={() => parsed != null && onAction(parsed)}
         disabled={!canSubmit}
       >
         {isPending ? 'Confirming…' : cta}
-      </button>
+      </DorkFiButton>
       {error && <p className="mt-2 text-xs text-red-300">{error}</p>}
     </div>
   );
@@ -118,8 +127,8 @@ function FormCard({
 
 function RiskItem({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl bg-white/5 border border-white/10 p-3">
-      <div className="text-xs text-white/60">{label}</div>
+    <div className="rounded-xl bg-white/5 border border-ocean-teal/15 p-3">
+      <div className="text-xs text-muted-foreground">{label}</div>
       <div className="font-semibold">{value}</div>
     </div>
   );
@@ -293,7 +302,7 @@ export function MarketDetailPage() {
 
   if (!config) {
     return (
-      <div className="text-white/70">Unsupported network. Switch to Base Sepolia or Hedera Testnet.</div>
+      <div className="text-white/70">{unsupportedNetworkMessage()}</div>
     );
   }
 
@@ -311,14 +320,15 @@ export function MarketDetailPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <div className="text-sm text-white/60">Market</div>
-          <div className="text-2xl font-semibold">
-            {market.symbol} <span className="text-white/50 text-base">{market.symbol}</span>
-          </div>
+          <Caption>Market</Caption>
+          <H2 className="mb-0">
+            {market.symbol}{' '}
+            <span className="text-muted-foreground text-base font-normal">{market.symbol}</span>
+          </H2>
         </div>
 
         <div className="text-sm">
-          <span className="text-white/60">Health factor: </span>
+          <span className="text-muted-foreground">Health factor: </span>
           {isConnected && hf != null ? (
             <span className={healthClass(bucket!)}>
               {hf.toFixed(2)} · {healthLabel(bucket!)}
@@ -334,15 +344,16 @@ export function MarketDetailPage() {
           <Card
             title="Supply"
             right={
-              <button
+              <DorkFiButton
                 type="button"
+                variant="ghost"
+                size="sm"
                 onClick={handleRefresh}
                 disabled={isRefreshing}
-                className="rounded-lg px-3 py-1.5 text-sm font-medium bg-white/10 hover:bg-white/15 text-white/90 transition disabled:opacity-50 disabled:pointer-events-none"
                 title="Refresh balances"
               >
                 {isRefreshing ? 'Refreshing…' : 'Refresh'}
-              </button>
+              </DorkFiButton>
             }
           >
             <div className="grid sm:grid-cols-3 gap-4">
@@ -379,6 +390,7 @@ export function MarketDetailPage() {
                 isPending={depositPending || approvePending || permitDepositPending}
                 error={depositError?.message ?? permitDepositError?.message}
                 resetWhen={depositSuccess || permitDepositSuccess}
+                variant="primary"
               />
               <FormCard
                 title="Withdraw"
@@ -391,12 +403,13 @@ export function MarketDetailPage() {
                 isPending={withdrawPending}
                 error={withdrawError?.message}
                 resetWhen={withdrawSuccess}
+                variant="withdraw"
               />
             </div>
 
             {params && (
               <details className="mt-6">
-                <summary className="cursor-pointer text-white/70 hover:text-white">
+                <summary className="cursor-pointer text-muted-foreground hover:text-white">
                   Risk parameters
                 </summary>
                 <div className="mt-3 grid sm:grid-cols-3 gap-4 text-sm">
@@ -421,15 +434,16 @@ export function MarketDetailPage() {
         <Card
           title={isToken ? 'Mint' : 'Borrow'}
           right={
-            <button
+            <DorkFiButton
               type="button"
+              variant="ghost"
+              size="sm"
               onClick={handleRefresh}
               disabled={isRefreshing}
-              className="rounded-lg px-3 py-1.5 text-sm font-medium bg-white/10 hover:bg-white/15 text-white/90 transition disabled:opacity-50 disabled:pointer-events-none"
               title="Refresh balances"
             >
               {isRefreshing ? 'Refreshing…' : 'Refresh'}
-            </button>
+            </DorkFiButton>
           }
         >
           <div className="grid sm:grid-cols-4 gap-4">
@@ -483,6 +497,7 @@ export function MarketDetailPage() {
               disabled={!isConnected}
               isPending={borrowPending}
               error={borrowError?.message}
+              variant={isToken ? 'mint' : 'borrow'}
             />
             <FormCard
               title={isToken ? 'Burn' : 'Repay'}
@@ -508,10 +523,11 @@ export function MarketDetailPage() {
               disabled={!isConnected}
               isPending={repayPending || approvePending}
               error={repayError?.message}
+              variant="secondary"
             />
           </div>
 
-          <div className="mt-6 text-xs text-white/50">
+          <div className="mt-6 text-xs text-muted-foreground">
             {isToken
               ? 'Mint and burn use the same mechanics as borrow and repay.'
               : 'Withdraw/borrow may be limited if it would reduce health factor below 1.0.'}

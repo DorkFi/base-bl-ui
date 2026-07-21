@@ -9,6 +9,7 @@ Documentation for the DorkFi lending UI starter.
 | [**Architecture**](/docs/architecture) | App structure, routes, key components, data flow |
 | [**Markets Table**](/docs/markets-table) | Column definitions for the markets table |
 | [**Environment**](/docs/environment) | Env vars, config, and contract addresses |
+| [**Base mainnet checklist**](/docs/deployment/base-mainnet) | Production listing runbook (USDC / WETH / cbBTC / WAD) |
 | [**Client Integration**](/docs/client-integration) | LendingPoolV2 integration, config schema, user flows |
 | [**LendingPoolV2**](/docs/lending-pool-v2) | Contract reference, interest model, risk params |
 
