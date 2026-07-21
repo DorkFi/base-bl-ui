@@ -8,7 +8,7 @@ import {
   useAtokenDecimals,
 } from '../contracts/atoken';
 import { atokenAddresses } from '../contracts/addresses';
-import { getChainConfig } from '../config/chains';
+import { getChainConfig, isFaucetEnabled, unsupportedNetworkMessage } from '../config/chains';
 import { formatUnits, parseUnits } from 'viem';
 
 function tryParseAmount(value: string, decimals: number): bigint | null {
@@ -66,7 +66,18 @@ export function GasStationPage() {
 
   if (!config) {
     return (
-      <div className="text-white/70">Unsupported network. Switch to Base Sepolia or Hedera Testnet.</div>
+      <div className="text-white/70">{unsupportedNetworkMessage()}</div>
+    );
+  }
+
+  if (!isFaucetEnabled(chainId)) {
+    return (
+      <Card title="Gas Station">
+        <p className="text-white/80">
+          Gas Station (test token faucet) is not available on this network. Use a testnet such as Base
+          Sepolia to mint ATokens.
+        </p>
+      </Card>
     );
   }
 

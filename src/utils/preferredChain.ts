@@ -1,13 +1,27 @@
-import { supportedChainConfigs, hederaTestnetConfig } from '../config/chains';
+import {
+  baseConfig,
+  baseSepoliaConfig,
+  hederaTestnetConfig,
+  isConfiguredAddress,
+  resolveBaseMainnetConfig,
+  supportedChainConfigs,
+} from '../config/chains';
 
 export const PREFERRED_CHAIN_KEY = 'dorkfi-preferred-chain-id';
 
+function defaultChainId(): number {
+  // Prefer Base mainnet only when pool address is configured; otherwise Sepolia for local/dev.
+  const mainnet = resolveBaseMainnetConfig();
+  if (isConfiguredAddress(mainnet.contracts.lendingPool)) return baseConfig.chainId;
+  return baseSepoliaConfig.chainId;
+}
+
 export function getPreferredChainId(): number {
-  if (typeof window === 'undefined') return supportedChainConfigs[0].chainId;
+  if (typeof window === 'undefined') return defaultChainId();
   const raw = localStorage.getItem(PREFERRED_CHAIN_KEY);
-  if (raw == null) return supportedChainConfigs[0].chainId;
+  if (raw == null) return defaultChainId();
   const id = Number(raw);
-  return supportedChainConfigs.some((c) => c.chainId === id) ? id : supportedChainConfigs[0].chainId;
+  return supportedChainConfigs.some((c) => c.chainId === id) ? id : defaultChainId();
 }
 
 export function setPreferredChainId(chainId: number): void {

@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react';
 import { Card } from '../ui/Card';
+import { DorkFiButton } from '../ui/DorkFiButton';
+import { Input } from '../ui/Input';
 import { useChainId } from 'wagmi';
 import { useMarkets, useOraclePrice, useSetOraclePrice } from '../contracts/lendingPool';
-import { getChainConfig } from '../config/chains';
+import { getChainConfig, unsupportedNetworkMessage } from '../config/chains';
 
 /** Price deviation for lower/higher buttons (e.g. 0.01 = 1%) */
 const PRICE_DEVIATION = 0.01;
@@ -67,17 +69,17 @@ function EditPriceModal({
         className="absolute inset-0 bg-black/60 backdrop-blur-sm"
         onClick={onClose}
       />
-      <div className="relative w-full max-w-sm rounded-2xl border border-white/10 bg-[#0f0f12] p-6 shadow-xl">
+      <div className="relative w-full max-w-sm rounded-2xl border border-ocean-teal/20 bg-gradient-to-br from-slate-900 to-slate-800 p-6 shadow-xl">
         <h2 id="edit-price-title" className="text-lg font-semibold text-white">
           Set price — {symbol}
         </h2>
-        <p className="mt-1 text-sm text-white/60">Enter the oracle price in USD (8 decimals).</p>
+        <p className="mt-1 text-sm text-muted-foreground">Enter the oracle price in USD (8 decimals).</p>
         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
           <div>
             <label htmlFor="price-usd" className="block text-xs font-medium uppercase tracking-wider text-white/50">
               Price (USD)
             </label>
-            <input
+            <Input
               id="price-usd"
               type="number"
               step="any"
@@ -85,25 +87,22 @@ function EditPriceModal({
               placeholder={currentUsd > 0 ? currentUsd.toFixed(2) : '0.00'}
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
-              className="mt-2 w-full rounded-xl border border-white/20 bg-white/5 px-4 py-3 text-white placeholder:text-white/40 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              className="mt-2"
               autoFocus
             />
           </div>
           <div className="flex gap-3">
-            <button
-              type="button"
-              onClick={onClose}
-              className="flex-1 rounded-xl border border-white/20 bg-white/5 py-3 text-sm font-medium text-white/80 transition hover:bg-white/10"
-            >
+            <DorkFiButton type="button" variant="ghost" className="flex-1" onClick={onClose}>
               Cancel
-            </button>
-            <button
+            </DorkFiButton>
+            <DorkFiButton
               type="submit"
+              variant="primary"
+              className="flex-1"
               disabled={isPending || !inputValue || parseFloat(inputValue) <= 0}
-              className="flex-1 rounded-xl bg-indigo-600 py-3 text-sm font-medium text-white transition hover:bg-indigo-500 disabled:pointer-events-none disabled:opacity-50"
             >
               {isPending ? 'Setting…' : 'Set price'}
-            </button>
+            </DorkFiButton>
           </div>
         </form>
       </div>
@@ -113,11 +112,13 @@ function EditPriceModal({
 
 function OracleMarketCard({
   market,
+  writable,
   onSetPrice,
   onEdit,
   isTxPending,
 }: {
   market: { marketId: bigint | null; symbol: string; token: string; decimals: number };
+  writable: boolean;
   onSetPrice: (marketId: bigint, price: bigint) => void;
   onEdit: (marketId: bigint, currentPriceRaw: bigint | undefined) => void;
   isTxPending: boolean;
@@ -134,26 +135,27 @@ function OracleMarketCard({
   const disabled = priceRaw == null || isTxPending;
 
   return (
-    <article className="group relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-white/[0.07] to-white/[0.02] p-5 shadow-lg shadow-black/20 transition hover:border-white/20 hover:shadow-xl hover:shadow-black/30">
-      {/* Accent bar */}
-      <div className="absolute left-0 top-0 h-1 w-full bg-gradient-to-r from-indigo-500/80 to-violet-500/80" />
+    <article className="group relative overflow-hidden rounded-2xl border border-ocean-teal/20 bg-gradient-to-br from-slate-900/90 to-slate-800/80 p-5 shadow-md transition hover:border-ocean-teal/40 hover:shadow-lg card-hover">
+      <div className="absolute left-0 top-0 h-1 w-full bg-gradient-to-r from-ocean-teal to-whale-gold" />
       <div className="flex flex-col gap-4">
         <div className="flex items-center justify-between">
-          <span className="rounded-lg bg-white/10 px-3 py-1.5 text-sm font-semibold tracking-tight text-white">
+          <span className="rounded-lg bg-ocean-teal/15 px-3 py-1.5 text-sm font-semibold tracking-tight text-ocean-teal">
             {market.symbol}
           </span>
-          <button
-            type="button"
-            onClick={() => onEdit(market.marketId!, priceRaw)}
-            disabled={isTxPending}
-            className="rounded-lg p-2 text-white/50 transition hover:bg-white/10 hover:text-white disabled:pointer-events-none disabled:opacity-50"
-            title="Set specific price"
-            aria-label={`Set price for ${market.symbol}`}
-          >
-            <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-            </svg>
-          </button>
+          {writable && (
+            <button
+              type="button"
+              onClick={() => onEdit(market.marketId!, priceRaw)}
+              disabled={isTxPending}
+              className="rounded-lg p-2 text-white/50 transition hover:bg-white/10 hover:text-white disabled:pointer-events-none disabled:opacity-50"
+              title="Set specific price"
+              aria-label={`Set price for ${market.symbol}`}
+            >
+              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+              </svg>
+            </button>
+          )}
         </div>
         <div>
           <div className="text-xs font-medium uppercase tracking-wider text-white/50">Current price</div>
@@ -161,26 +163,28 @@ function OracleMarketCard({
             {priceRaw != null ? formatUsdFromRaw(price) : '—'}
           </div>
         </div>
-        <div className="flex gap-2 pt-1">
-          <button
-            type="button"
-            className="flex-1 rounded-xl border border-rose-400/30 bg-rose-500/15 py-3 text-center text-sm font-medium text-rose-200 shadow-sm transition hover:bg-rose-500/25 hover:border-rose-400/40 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"
-            disabled={disabled}
-            onClick={() => onSetPrice(market.marketId!, lowerRaw)}
-          >
-            <span className="block text-xs font-normal text-white/60">−{PRICE_DEVIATION * 100}%</span>
-            <span className="mt-0.5 block tabular-nums">{formatUsdFromRaw(lowerRaw)}</span>
-          </button>
-          <button
-            type="button"
-            className="flex-1 rounded-xl border border-emerald-400/30 bg-emerald-500/15 py-3 text-center text-sm font-medium text-emerald-200 shadow-sm transition hover:bg-emerald-500/25 hover:border-emerald-400/40 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"
-            disabled={disabled}
-            onClick={() => onSetPrice(market.marketId!, higherRaw)}
-          >
-            <span className="block text-xs font-normal text-white/60">+{PRICE_DEVIATION * 100}%</span>
-            <span className="mt-0.5 block tabular-nums">{formatUsdFromRaw(higherRaw)}</span>
-          </button>
-        </div>
+        {writable && (
+          <div className="flex gap-2 pt-1">
+            <button
+              type="button"
+              className="flex-1 rounded-xl border border-rose-400/30 bg-rose-500/15 py-3 text-center text-sm font-medium text-rose-200 shadow-sm transition hover:bg-rose-500/25 hover:border-rose-400/40 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"
+              disabled={disabled}
+              onClick={() => onSetPrice(market.marketId!, lowerRaw)}
+            >
+              <span className="block text-xs font-normal text-white/60">−{PRICE_DEVIATION * 100}%</span>
+              <span className="mt-0.5 block tabular-nums">{formatUsdFromRaw(lowerRaw)}</span>
+            </button>
+            <button
+              type="button"
+              className="flex-1 rounded-xl border border-emerald-400/30 bg-emerald-500/15 py-3 text-center text-sm font-medium text-emerald-200 shadow-sm transition hover:bg-emerald-500/25 hover:border-emerald-400/40 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"
+              disabled={disabled}
+              onClick={() => onSetPrice(market.marketId!, higherRaw)}
+            >
+              <span className="block text-xs font-normal text-white/60">+{PRICE_DEVIATION * 100}%</span>
+              <span className="mt-0.5 block tabular-nums">{formatUsdFromRaw(higherRaw)}</span>
+            </button>
+          </div>
+        )}
       </div>
     </article>
   );
@@ -189,6 +193,7 @@ function OracleMarketCard({
 export function OraclePage() {
   const chainId = useChainId();
   const config = getChainConfig(chainId);
+  const writable = config?.oracleWritable !== false;
   const { data: markets, isLoading } = useMarkets();
   const { setPrice, error, isPending, isConfirming, isSuccess } = useSetOraclePrice();
   const isTxPending = isPending || isConfirming;
@@ -200,7 +205,7 @@ export function OraclePage() {
 
   if (!config) {
     return (
-      <div className="text-white/70">Unsupported network. Switch to Base Sepolia or Hedera Testnet.</div>
+      <div className="text-white/70">{unsupportedNetworkMessage()}</div>
     );
   }
 
@@ -221,18 +226,20 @@ export function OraclePage() {
       <div>
         <h1 className="text-xl font-semibold">Oracle</h1>
         <p className="text-white/70 text-sm mt-1">
-          Current prices and ±{PRICE_DEVIATION * 100}% deviation. Click to sign and submit setPrice.
+          {writable
+            ? `Current prices and ±${PRICE_DEVIATION * 100}% deviation. Click to sign and submit setPrice.`
+            : 'Prices from Chainlink Data Feeds (read-only).'}
         </p>
       </div>
-      {isTxPending && (
+      {writable && isTxPending && (
         <p className="text-amber-300 text-sm">
           {isPending ? 'Confirm in wallet…' : 'Confirming…'}
         </p>
       )}
-      {isSuccess && (
+      {writable && isSuccess && (
         <p className="text-emerald-400 text-sm">Price updated.</p>
       )}
-      {error && (
+      {writable && error && (
         <p className="text-red-400 text-sm">{error.message}</p>
       )}
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
@@ -242,6 +249,7 @@ export function OraclePage() {
             <OracleMarketCard
               key={m.token}
               market={m}
+              writable={writable}
               onSetPrice={setPrice}
               onEdit={(marketId, currentPriceRaw) => {
                 setEditingMarket({
@@ -254,7 +262,7 @@ export function OraclePage() {
             />
           ))}
       </div>
-      {editingMarket && (
+      {writable && editingMarket && (
         <EditPriceModal
           symbol={editingMarket.symbol}
           currentPriceRaw={editingMarket.currentPriceRaw}

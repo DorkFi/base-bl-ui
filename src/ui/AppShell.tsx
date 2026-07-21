@@ -27,9 +27,9 @@ export function AppShell() {
   const loc = useLocation();
   const [logoError, setLogoError] = useState(false);
   return (
-    <div className="min-h-screen flex flex-col font-poppins bg-deep-sea-navy">
-      <header className="header-nav-bg border-b border-white/10 relative z-50">
-        <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+    <div className="min-h-screen flex flex-col font-poppins relative dorkfi-dark-bg-with-overlay">
+      <header className="header-nav-bg border-b border-ocean-teal/10 relative z-50">
+        <div className="max-w-[1200px] mx-auto px-4 py-3 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <Link
               to="/"
@@ -65,14 +65,14 @@ export function AppShell() {
       </header>
 
       {/* Mobile: network selector below header */}
-      <div className="sm:hidden border-b border-white/10 bg-header-navy/60 px-4 py-2">
-        <div className="max-w-6xl mx-auto">
+      <div className="sm:hidden border-b border-white/10 bg-header-navy/60 px-4 py-2 relative z-10">
+        <div className="max-w-[1200px] mx-auto">
           <NetworkSelector className="sm:hidden" />
         </div>
       </div>
 
-      <main className="flex-1">
-        <div className="max-w-6xl mx-auto px-4 py-6">
+      <main className="flex-1 relative z-10">
+        <div className="max-w-[1200px] mx-auto px-4 py-6 animate-fade-in">
           {/* Simple mobile nav */}
           <div className="sm:hidden mb-4 flex flex-wrap rounded-xl bg-white/5 p-1 border border-white/10">
             <LinkTab to="/markets" label="Markets" />
@@ -82,8 +82,8 @@ export function AppShell() {
         </div>
       </main>
 
-      <footer className="border-t border-white/10 bg-header-navy/50">
-        <div className="max-w-6xl mx-auto px-4 py-6 text-sm text-muted-foreground flex flex-wrap gap-4 justify-between items-center">
+      <footer className="border-t border-ocean-teal/10 bg-header-navy/50 relative z-10 backdrop-blur-sm">
+        <div className="max-w-[1200px] mx-auto px-4 py-6 text-sm text-muted-foreground flex flex-wrap gap-4 justify-between items-center">
           <div>© {new Date().getFullYear()} DorkFi</div>
           <div className="flex items-center gap-4 md:gap-6">
             <a

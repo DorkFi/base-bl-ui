@@ -1,8 +1,8 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
 
 /* DorkFi Design System (from prefi) */
 @layer base {
@@ -112,10 +112,9 @@
   }
 
   .dark-glow-card:hover {
-    transform: translateY(-4px);
     box-shadow:
-      0 12px 35px hsl(var(--ocean-teal) / 0.25),
-      0 0 30px hsl(var(--aqua-glow) / 0.15);
+      0 12px 35px hsl(var(--ocean-teal) / 0.2),
+      0 0 30px hsl(var(--aqua-glow) / 0.12);
     border-color: hsl(var(--ocean-teal) / 0.5);
   }
 
@@ -153,6 +152,48 @@
     box-shadow: 0 4px 12px hsl(var(--ocean-teal) / 0.3);
   }
 
+  .card-hover {
+    transition: all 0.3s ease;
+  }
+
+  .card-hover:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 25px hsl(var(--ocean-teal) / 0.15);
+  }
+
+  /* Full-bleed ocean photo + navy wash */
+  .dorkfi-dark-bg-with-overlay {
+    background-image:
+      linear-gradient(to bottom, hsl(var(--deep-sea-navy) / 0.72), hsl(var(--deep-sea-navy) / 0.78)),
+      url('/lovable-uploads/dorkfi_bg_03.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+  }
+
+  .dorkfi-dark-bg-with-overlay::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, hsl(var(--aqua-glow) / 0.06) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .dorkfi-dark-bg-modal {
+    background-image:
+      linear-gradient(to bottom, hsl(var(--deep-sea-navy) / 0.85), hsl(var(--deep-sea-navy) / 0.9)),
+      url('/lovable-uploads/dorkfi_bg_03.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+
+  .bubble-float {
+    animation: bubble-float 3s ease-in-out infinite;
+  }
+
   .whale-button {
     @apply relative overflow-hidden transition-all duration-300 transform rounded-lg font-semibold;
     background: linear-gradient(135deg, #E0A90D 0%, #F4C430 100%);
@@ -186,6 +227,18 @@
   @keyframes shimmer {
     0% { background-position: -200% 0; }
     100% { background-position: 200% 0; }
+  }
+
+  @keyframes bubble-float {
+    0%,
+    100% {
+      transform: translateY(0) scale(1);
+      opacity: 0.7;
+    }
+    50% {
+      transform: translateY(-12px) scale(1.05);
+      opacity: 1;
+    }
   }
 
   .animate-fade-in {
@@ -223,5 +276,11 @@
 /* OnchainKit wallet dropdown: ensure it stacks above cards and main content */
 [data-testid="ockWalletDropdown"],
 [data-testid="ockWalletDropdownContent"] {
+  z-index: 100;
+}
+
+/* Connect wallet modal must sit above AppShell header (z-50) and network banner */
+[data-testid="ockDialog"],
+[data-portal-origin="true"] {
   z-index: 100;
 }
